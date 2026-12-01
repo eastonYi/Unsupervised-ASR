@@ -63,7 +63,7 @@ def train(Model):
     progress = 0
 
     for global_step, batch in enumerate(tfdata_train):
-        x, y = batch
+        x, y = batch[:, :-1], batch[:, 1:]
 
         run_model_time = time()
         loss = train_step(x, y, model, optimizer)
@@ -110,7 +110,7 @@ def evaluation(tfdata_dev, model):
     loss_sum = 0
     num_tokens = 0
     for batch in tfdata_dev:
-        x, y = batch
+        x, y = batch[:, :-1], batch[:, 1:]
         logits = model(x, training=False)
         loss, num_batch_tokens = compute_ppl(logits, y)
         loss_sum += loss
