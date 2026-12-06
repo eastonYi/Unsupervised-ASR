@@ -11,7 +11,7 @@ from utils.tools import TFData, batch_cer, gradient_penalty, pad_to, ctc_shrink,
 from utils.arguments import args
 from utils.dataset import ASR_align_ArkDataSet, TextDataSet
 
-from models.discriminator.clm import CLM
+from models.discriminators.clm import CLM
 if args.model.G.encoder.type == 'res_conv':
     from models.encoders import Res_Conv as Encoder
 elif args.model.G.encoder.type == 'conv_lstm':
