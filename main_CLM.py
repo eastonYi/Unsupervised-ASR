@@ -11,7 +11,7 @@ from utils.tools import TFData, batch_cer, gradient_penalty, pad_to, ctc_shrink,
 from utils.arguments import args
 from utils.dataset import ASR_align_ArkDataSet, TextDataSet
 
-from models.discriminator.clm import CLM
+from models.discriminators.clm import CLM
 if args.model.G.encoder.type == 'res_conv':
     from models.encoders import Res_Conv as Encoder
 elif args.model.G.encoder.type == 'conv_lstm':
@@ -276,7 +276,7 @@ def train_G(x, encoder, decoder, D, optimizer, len_D):
     with tf.GradientTape() as tape:
         encoded = encoder(x, training=True)
         logits = decoder(encoded, training=True)
-        P_Fake = ctc_shrink(tf.nn.softmax(logits), tf.shape(logits)[-1], len_D)
+        P_Fake = pad_to(ctc_shrink(tf.nn.softmax(logits)), len_D)[:, :len_D, :]
 
         disc_fake = D(P_Fake, training=False)
         loss_G = -tf.reduce_mean(disc_fake)
@@ -292,7 +292,7 @@ def train_D(x, text, encoder, decoder, D, optimizer, lambda_gp, len_D):
     with tf.GradientTape() as tape:
         encoded = encoder(x, training=False)
         logits = decoder(encoded, training=False)
-        P_Fake = ctc_shrink(tf.nn.softmax(logits), tf.shape(logits)[-1], len_D)
+        P_Fake = pad_to(ctc_shrink(tf.nn.softmax(logits)), len_D)[:, :len_D, :]
         disc_fake = D(P_Fake, training=True)
         disc_real = D(P_Real, training=True)
         loss_D = tf.reduce_mean(disc_fake) - tf.reduce_mean(disc_real)
